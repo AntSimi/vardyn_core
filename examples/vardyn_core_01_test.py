@@ -10,24 +10,28 @@ This configuration file is only a template and should be modified according to t
 from datetime import datetime, timedelta
 import os
 
-import matplotlib
+os.environ["MKL_NUM_THREADS"] = "1"
+os.environ["NUMEXPR_NUM_THREADS"] = "1"
+os.environ["OMP_NUM_THREADS"] = "1"
+os.environ["XLA_PYTHON_CLIENT_PREALLOCATE"] = "false"
+
+os.environ["XLA_FLAGS"] = "--xla_cpu_multi_thread_eigen=false " "intra_op_parallelism_threads=1"
+
+os.environ["NPROC"] = "1"
+
 import matplotlib.pyplot as plt
 
 from vardyn_core import basis, exp, inv, mod, obs, obsop, start_logger, state
 
-# os.environ["XLA_FLAGS"] = "--xla_cpu_multi_thread_eigen=false intra_op_parallelism_threads=1"
-
-
-matplotlib.use("TkAgg")
 start_logger().setLevel("INFO")
 
 # %%
 name_experiment = "VarDyn-QG"  # Short experiment name reused in output paths and files.
 
-myPath = "/home/antoine/Documents/work/vardyn/20260715_test2/"  # Root directory for relative outputs, scratch files, and cached operators.
+myPath = "20260715_test"  # Root directory for relative outputs, scratch files, and cached operators.
 
 compute_obs = True  # Set True to rebuild cached observations and operators.
-vardyn_data = "/home/antoine/Documents/Data/202607_vardyn_data/"
+vardyn_data = "Data/202607_vardyn_data/"
 path_mdt = f"{vardyn_data}/mdt_hybrid_cnes_cls22_cmems2020_global.nc"  # Mean dynamic topography file used by the grid mask and model.
 
 name_var_mdt = {"lon": "longitude", "lat": "latitude", "var": "mdt"}  # Coordinate and variable names used to read MDT.
@@ -77,10 +81,10 @@ CONFIG = dict(
         super="GRID_GEO",  # Inherit defaults for a regular longitude/latitude grid.
         # lon_min=0, lon_max=50.0,
         # lat_min=-45.0, lat_max=-20.0,
-        lon_min=5,
-        lon_max=10.0,
+        lon_min=25,
+        lon_max=35.0,
         lat_min=-45.0,
-        lat_max=-40,
+        lat_max=-35,
         dlon=0.1,  # Longitude grid spacing, in degrees.
         dlat=0.1,  # Latitude grid spacing, in degrees.
         name_init_mask=path_mdt,  # Here the mask is set using the MDT file. The mask is set to 1 where the MDT is NaN (i.e. Land) and 0 where it is not NaN (i.e. Ocean).
@@ -100,7 +104,7 @@ CONFIG = dict(
         time_scheme="rk2",  # Time-integration scheme used by the QG model.
         init_from_bc=True,  # Initialize the model state from the external boundary-condition fields.
         # TODO : add in aux package
-        filec_aux="/home/antoine/Documents/dev/VarDyn/mapping/aux_files/aux_first_baroclinic_speed.nc",  # First baroclinic phase-speed field.
+        filec_aux="VarDyn/mapping/aux_files/aux_first_baroclinic_speed.nc",  # First baroclinic phase-speed field.
         name_var_c={"lon": "lon", "lat": "lat", "var": "c1"},  # Coordinate and variable names inside filec_aux.
         cmin=2.0,  # Lower bound applied to the phase-speed field.
         Kdiffus=150,  # Diffusion coefficient applied by the model.
@@ -209,7 +213,7 @@ CONFIG = dict(
         super="BASIS_BMaux",  # Use balanced-motion basis scales read from an auxiliary file.
         name_mod_var="sla",  # Model variable controlled by this basis block.
         wavelet_init=False,  # Do not use the wavelet basis to initialize the model state. # Do not use the wavelet basis to initialize the model state.
-        file_aux="/home/antoine/Documents/dev/VarDyn/mapping/aux_files/aux_reduced_basis_BM.nc",  # Auxiliary file containing wavelength-dependent std and decorrelation times.
+        file_aux="VarDyn/mapping/aux_files/aux_reduced_basis_BM.nc",  # Auxiliary file containing wavelength-dependent std and decorrelation times.
         lmax=1000.0,  # Largest wavelength represented by this small-scale basis, in km.
         factdec=7.5,  # Multiplier applied to the auxiliary decorrelation time.
         tdecmin=2.0,  # Minimum allowed decorrelation time, in days.
@@ -240,7 +244,7 @@ CONFIG = dict(
         super="BASIS_BMaux",  # Use balanced-motion basis scales read from an auxiliary file.
         name_mod_var="sst",  # Model variable controlled by this basis block.
         wavelet_init=False,  # Do not use the wavelet basis to initialize the model state. # Do not use the wavelet basis to initialize the model state.
-        file_aux="/home/antoine/Documents/dev/VarDyn/mapping/aux_files/aux_reduced_basis_BM.nc",  # Auxiliary file containing wavelength-dependent std and decorrelation times.
+        file_aux="VarDyn/mapping/aux_files/aux_reduced_basis_BM.nc",  # Auxiliary file containing wavelength-dependent std and decorrelation times.
         lmax=1000.0,  # Largest wavelength represented by this small-scale basis, in km.
         factdec=7.5,  # Multiplier applied to the auxiliary decorrelation time.
         tdecmin=2.0,  # Minimum allowed decorrelation time, in days.
@@ -254,7 +258,7 @@ CONFIG = dict(
     NAME_INV="myINV",
     myINV=dict(
         super="INV_4DVAR",  # Inherit defaults for the 4DVar minimization driver.
-        print_time=True,
+        print_time=False,
         save_minimization=True,  # Save cost-function and gradient history during minimization.
         ftol=5e-5,  # Relative cost-function decrease threshold used for convergence.
         convergence_nit=10,  # Required number of consecutive converged iterations before stopping.
