@@ -3,7 +3,11 @@ channels:
   - conda-forge
 dependencies:
   - python>=3.10
+  - numpy < 2
+  - jax
+  - xarray
   - scipy
+  - netCDF4
   - pip
   - pip:
     - furo
