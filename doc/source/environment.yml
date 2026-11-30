@@ -8,6 +8,7 @@ dependencies:
   - xarray
   - scipy
   - netCDF4
+  - pyinterp
   - pip
   - pip:
     - furo
