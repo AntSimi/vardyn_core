@@ -23,5 +23,6 @@ dependencies = [
   "xarray",
   "scipy",
   "netCDF4",
+  "numba",
 ]
 requires-python = ">=3.10"
